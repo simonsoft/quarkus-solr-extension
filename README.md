@@ -4,6 +4,10 @@ Quarkus extension with a provider for
 the [Solrj](https://solr.apache.org/guide/solr/latest/deployment-guide/solrj.html) `SolrClient` and a devservice for the
 Solr container.
 
+Use Quarkus 3.39.2 for this extension and its consuming applications. It includes
+[the Dev Services configuration isolation fix](https://github.com/quarkusio/quarkus/pull/53794) for test profile changes.
+Generated Solr URLs use the standard `configProvider` API.
+
 ## Configuration
 
 The extension is opt-in. Enable it in `application.properties` when the application should inject Solr clients:
@@ -27,6 +31,9 @@ For multi-core Dev Services, configure one classpath config directory per core:
 quarkus.solr.devservices.cores.repositem.config-path=se/repos/indexing/solr/repositem
 quarkus.solr.devservices.cores.reposxml.config-path=se/simonsoft/cms/indexing/xml/solr/reposxml
 ```
+
+Solr waits for every core's ping endpoint before reporting ready. The startup timeout defaults to 60 seconds and
+can be configured with the standard `quarkus.devservices.timeout` property.
 
 Each configured core can then be injected as a named client:
 
@@ -68,6 +75,10 @@ quarkus.solr.enabled=true
 quarkus.solr.clients.repositem.url=https://mydomain.fun/solr/repositem
 quarkus.solr.clients.reposxml.url=https://mydomain.fun/solr/reposxml
 ```
+
+URLs in `application.properties` take precedence over generated Dev Service URLs. If every configured core has an
+explicit URL, no Solr Dev Service starts. With a mix of external and local cores, the shared container starts and
+configured clients retain their external URLs.
 
 ## Usage
 
