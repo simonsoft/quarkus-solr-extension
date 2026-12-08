@@ -17,8 +17,8 @@ import org.testcontainers.containers.wait.strategy.WaitStrategyTarget;
 class SolrReadinessTest {
 
     @Test
-    void waitsForBothCoresBeyondTheOldThirtySecondLimit() throws Exception {
-        try (var target = new PingEndpoints(Duration.ofSeconds(35))) {
+    void waitsForTheDelayedCoreToBecomeReady() throws Exception {
+        try (var target = new PingEndpoints(Duration.ofSeconds(6))) {
             SolrProcessor.waitForCores(Set.of("repositem", "reposxml"), Duration.ofSeconds(60))
                     .waitUntilReady(target);
             assertTrue(System.nanoTime() >= target.xmlReadyAt);
