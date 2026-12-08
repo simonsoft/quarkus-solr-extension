@@ -3,11 +3,13 @@ package com.fntsoftware.solr.deployment;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import io.quarkus.test.QuarkusExtensionTest;
+import jakarta.enterprise.inject.Instance;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import org.apache.solr.client.solrj.SolrQuery;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.common.SolrInputDocument;
+import org.eclipse.microprofile.config.ConfigProvider;
 import org.jboss.shrinkwrap.api.ShrinkWrap;
 import org.jboss.shrinkwrap.api.asset.StringAsset;
 import org.jboss.shrinkwrap.api.spec.JavaArchive;
@@ -61,14 +63,16 @@ class SolrMultiCoreDevServiceTest {
 
     @Inject
     @Named("repositem")
-    SolrClient repositem;
+    Instance<SolrClient> repositemClient;
 
     @Inject
     @Named("reposxml")
-    SolrClient reposxml;
+    Instance<SolrClient> reposxmlClient;
 
     @Test
     void shouldStartSolrWithMultipleCores() throws Exception {
+        SolrClient repositem = devServiceClient("quarkus.solr.clients.repositem.url", repositemClient);
+        SolrClient reposxml = devServiceClient("quarkus.solr.clients.reposxml.url", reposxmlClient);
         assertEquals(0, repositem.ping().getStatus());
         assertEquals(0, reposxml.ping().getStatus());
 
@@ -88,5 +92,12 @@ class SolrMultiCoreDevServiceTest {
         assertEquals(1, elements.getNumFound());
         assertEquals("item", items.get(0).getFieldValue("id"));
         assertEquals("xml", elements.get(0).getFieldValue("id"));
+    }
+
+    private static SolrClient devServiceClient(String urlProperty, Instance<SolrClient> client) {
+        var url = ConfigProvider.getConfig().getConfigValue(urlProperty);
+        assertEquals("DevServicesConfigSource", url.getSourceName(),
+                "Writing test data requires " + urlProperty + " from the Solr Dev Service");
+        return client.get();
     }
 }
