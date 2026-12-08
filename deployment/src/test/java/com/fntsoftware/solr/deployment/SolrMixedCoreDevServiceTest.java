@@ -2,7 +2,7 @@ package com.fntsoftware.solr.deployment;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import org.apache.solr.client.solrj.SolrClient;
@@ -18,7 +18,7 @@ class SolrMixedCoreDevServiceTest {
     private static final String EXTERNAL_URL = "http://localhost:1/solr/repositem";
 
     @RegisterExtension
-    static final QuarkusUnitTest config = new QuarkusUnitTest()
+    static final QuarkusExtensionTest config = new QuarkusExtensionTest()
             .setArchiveProducer(() -> {
                 JavaArchive archive = ShrinkWrap.create(JavaArchive.class)
                         .addAsResource(new StringAsset("""

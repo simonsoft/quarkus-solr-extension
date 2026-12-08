@@ -2,7 +2,7 @@ package com.fntsoftware.solr.deployment;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import io.quarkus.test.QuarkusUnitTest;
+import io.quarkus.test.QuarkusExtensionTest;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import org.apache.solr.client.solrj.SolrQuery;
@@ -41,7 +41,7 @@ class SolrMultiCoreDevServiceTest {
             """;
 
     @RegisterExtension
-    static final QuarkusUnitTest config = new QuarkusUnitTest()
+    static final QuarkusExtensionTest config = new QuarkusExtensionTest()
             .setArchiveProducer(() -> ShrinkWrap.create(JavaArchive.class)
                     .addAsResource(new StringAsset("""
                             quarkus.solr.enabled=true
